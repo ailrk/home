@@ -231,12 +231,12 @@ feedConfig (Section k l) =
 
 imagesFolder :: Pattern
 imagesFolder =
-    "images/*.jpg"
-        .||. "images/*.jpeg"
-        .||. "images/*.png"
-        .||. "images/*.webp"
-        .||. "images/*.gif"
-        .||. "images/*.mp4"
+    "images/**.jpg"
+        .||. "images/**.jpeg"
+        .||. "images/**.png"
+        .||. "images/**.webp"
+        .||. "images/**.gif"
+        .||. "images/**.mp4"
 
 -- Root level pages, these are not part of any section.
 pages :: [Identifier]
@@ -276,7 +276,7 @@ main = hakyllWith config do
         compile copyFileCompiler
 
     -- Dot images
-    match "images/*.dot" do
+    match "images/**.dot" do
         route $ setExtension "png"
         compile $ getResourceLBS >>= traverse (unixFilterLBS "dot" ["-Tpng"])
 

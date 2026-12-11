@@ -14,7 +14,7 @@ You might ask: there are already so many Markdown previewers for Neovim, why do 
 
 One way to think about Markdown editing software is to organize it on a coordinate system. The x-axis is **liveness**, and the y-axis is the **level of fidelity**. I find these two axes are enough to draw a broad outline.
 
-<img src="images/df8dsa.png">
+<img src="../../../images/df8dsa.png">
 
 **Liveness** measures the level of real-time responsiveness of the preview. The left end of the axis is what I call a "compiler approach": you do all your editing completely in the editor and only check the rendered Markdown once in a while. A canonical compiler-style workflow is Pandoc combined with a text editor. Since Markdown is already designed for readability, this isn't too bad, but if we can pursue greater liveness, why not?
 
@@ -28,13 +28,13 @@ WYSIWYG editors like Typora are interesting because they achieve the highest lev
 
 As a result, there is an awkward gap: people who want a near-WYSIWYG experience with high fidelity and cursor tracking cannot find a previewer that fits their workflow. In my opinion, the main feature missing from the ecosystem is a browser based previewer with **bidirectional cursor synchronization**. This is how does it look like in action:
 
-<img src="images/udofvz.gif">
+<img src="../../../images/udofvz.gif">
 
 ## Sync the Cursor
 
 How do you achieve cursor synchronization? First let's see how does `iamcco/markdown-preview.nvim` do it with scroll sync. It comes with a `nodejs` server that servesas a proxy between nvim and the browser. It serves the compiled html to the browser while taking input from nvim's RPC with [neoclide/vim-node-rpc](https://github.com/neoclide/vim-node-rpc), a library that allows you to establish a 2 way communication channel with a node server. With websocket and `vim-node-rpc`, we can now create a bidrectional channel between nvim and the browser directly. To sync the scroll, we just need to track the current cursor line number on both side, when one side changes send it to another and make an update.
 
-<img src="images/8dfg4z.png">
+<img src="../../../images/8dfg4z.png">
 
 But how do we synchronize the cursor position in real time? Scroll position is a single number that we can calculate from the cursor line number, but cursor position is more complicated. Nvim cursor has a integer based cursor position indicates the line number and the character, but the browser technically doesn't have a cursor at all, everything is "drawn" freely on the "big canvas". Not to mention that there are markdown characters that should be ignored in the browser when computing the position.
 
