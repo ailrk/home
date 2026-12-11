@@ -7,6 +7,9 @@
 module Main where
 
 import Hakyll
+import Network.HTTP.Types (status404)
+import Network.Wai (Application, responseFile)
+import Network.Wai.Application.Static qualified as Static
 import System.FilePath (takeBaseName, (<.>), (</>))
 import Text.Pandoc (MathMethod (..), WriterOptions (..))
 import Text.Regex.TDFA ((=~))
@@ -239,8 +242,30 @@ imagesFolder =
 pages :: [Identifier]
 pages = ["About.md"]
 
+config :: Configuration
+config =
+    defaultConfiguration
+        { destinationDirectory = "dist"
+        , previewSettings = \dir ->
+            (Static.defaultFileServerSettings dir)
+                { Static.ss404Handler = Just (notFoundApp dir)
+                }
+        }
+
+-- Preview server only (`website watch` / `website server`): serve 404.html
+-- with a 404 status for missing paths. In production the web server has to
+-- do this itself (e.g. nginx `error_page 404 /404.html;`).
+notFoundApp :: FilePath -> Application
+notFoundApp dir _ respond =
+    respond $
+        responseFile
+            status404
+            [("Content-Type", "text/html; charset=utf-8")]
+            (dir </> "404.html")
+            Nothing
+
 main :: IO ()
-main = hakyllWith defaultConfiguration{destinationDirectory = "dist"} do
+main = hakyllWith config do
     -- Static files
     match (imagesFolder .||. "favicon.ico" .||. "files/**") do
         route idRoute
@@ -287,11 +312,12 @@ main = hakyllWith defaultConfiguration{destinationDirectory = "dist"} do
     -- Every pseudo home
     mapM_ sectionRules sections
 
-    -- 404, we don't relativize URL's here.
+    -- 404, we don't relativize URL's here. Raw HTML, not pandoc, so the
+    -- inline SVG survives.
     match "404.html" do
       route idRoute
       compile $
-        pandocCompiler
+        getResourceBody
           >>= loadAndApplyTemplate "templates/content.html" rootCtx
           >>= loadAndApplyTemplate "templates/default.html" rootCtx
 

@@ -1,0 +1,63 @@
+---
+title: Not found
+---
+
+<div class="not-found">
+  <svg viewBox="0 0 480 250" role="img" aria-labelledby="nf-title">
+    <title id="nf-title">Someone with a flashlight searching the ground, while the lost page lies right behind them</title>
+
+    <!-- night sky -->
+    <g class="nf-stars">
+      <circle cx="60" cy="40" r="1.5" />
+      <circle cx="118" cy="22" r="1" />
+      <circle cx="250" cy="34" r="1.5" />
+      <circle cx="330" cy="18" r="1" />
+      <circle cx="372" cy="58" r="1.5" />
+      <circle cx="446" cy="24" r="1" />
+    </g>
+    <path class="nf-moon" d="M420 70 a18 18 0 1 1 -14 -30 a14 14 0 0 0 14 30 z" />
+
+    <!-- flashlight beam, sweeping -->
+    <clipPath id="nf-above-ground">
+      <rect x="0" y="0" width="480" height="221" />
+    </clipPath>
+    <g clip-path="url(#nf-above-ground)">
+      <g class="nf-beam">
+        <path d="M207 144 L260 260 L420 260 Z" />
+      </g>
+    </g>
+
+    <!-- ground -->
+    <path class="nf-line" d="M30 221 L450 221" />
+    <path class="nf-line nf-thin" d="M290 221 q4 -8 8 0 M318 221 q3 -6 6 0 M96 221 q4 -7 8 0 M420 221 q4 -8 8 0" />
+    <ellipse class="nf-fill" cx="272" cy="217" rx="5" ry="3" />
+    <ellipse class="nf-fill" cx="336" cy="218" rx="3" ry="2" />
+
+    <!-- the lost page, right behind them -->
+    <g transform="translate(52 194) rotate(-10)">
+      <path class="nf-page" d="M0 0 L24 0 L32 8 L32 26 L0 26 Z" />
+      <path class="nf-line nf-thin" d="M24 0 L24 8 L32 8 M6 12 L24 12 M6 18 L20 18" />
+    </g>
+
+    <!-- the searcher -->
+    <g class="nf-line">
+      <circle cx="140" cy="92" r="14" />
+      <path d="M141 106 Q146 132 150 160" />
+      <path d="M150 160 Q142 190 134 220 L122 220" />
+      <path d="M150 160 Q160 188 168 220 L180 220" />
+      <path d="M143 118 Q128 140 134 160" />
+      <path d="M143 118 Q162 128 180 134" />
+    </g>
+    <g transform="translate(180 134) rotate(22)">
+      <rect class="nf-fill" x="0" y="-5" width="22" height="10" rx="2" />
+      <path class="nf-fill" d="M22 -6 L29 -9 L29 9 L22 6 Z" />
+    </g>
+
+    <!-- puzzled -->
+    <text class="nf-q" x="158" y="70">?</text>
+  </svg>
+
+  <h1>404</h1>
+  <p>Whatever you were looking for isn't here. (Have you checked behind you?)</p>
+  <p><a href="/">Back home</a></p>
+</div>

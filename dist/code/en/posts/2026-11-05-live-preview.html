@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width">
+
+        <title>ailrk - A new live preview plugin for nvim</title>
+        
+          <link rel="preload" as="image" href="images/df8dsa.png">
+<link rel="preload" as="image" href="images/udofvz.gif">
+<link rel="preload" as="image" href="images/8dfg4z.png">
+
+        
+
+        <link rel="preload" href="../fonts/CrimsonPro-Regular.ttf" as="font" type="font/ttf" crossorigin="anonymous">
+        <link rel="preload" href="../fonts/PTMono-Regular.ttf" as="font" type="font/ttf" crossorigin="anonymous">
+
+        <link rel="stylesheet" type="text/css" href="../../../style.css?v=0">
+        <link rel="icon" type="image/x-icon" href="../../../favicon.ico">
+        <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                document.addEventListener('copy', function (e) {
+                    if (e.target.closest('.no-copy')) {
+                        e.preventDefault();
+                    }
+                });
+            });
+        </script>
+
+        <!-- Metadata. -->
+        <meta name="description" content="Airlk's blog">
+        <meta property="og:description" content />
+        <link rel="alternate" type="application/atom+xml" title="code / en" href="../../../code/en/atom.xml">
+    </head>
+    <body>
+        <div id="navigation">
+            <h3>AILRK</h3>
+            <a href="../../../code/en/" class="link">Home</a>
+            
+              <a href="../../../code/en/posts.html" class="link">Posts</a>
+              <a href="../../../code/en/tags.html" class="link">Tags</a>
+            
+        </div>
+
+        <div id="content">
+    <div id="post" class="no-copy">
+    <h1>A new live preview plugin for nvim</h1>
+    <div>
+        
+        <i>November  5, 2026, <a title="All pages tagged 'nvim'." href="../../../code/en/tags/nvim.html" rel="tag">nvim</a></i>
+    </div>
+    <h2 id="a-new-live-preview-plugin-for-nvim">A new live preview plugin for nvim</h2>
+<p>You might ask: there are already so many Markdown previewers for Neovim, why do you need a new one? The answer is: it is still not enough! I hope this post can convince you that there is a gap in the ecosystem right now and <a href="https://github.com/ailrk/live-preview.nvim">live-preview.nvim</a> does fill the gap.</p>
+<h3 id="two-axes">Two axes</h3>
+<p>One way to think about Markdown editing software is to organize it on a coordinate system. The x-axis is <strong>liveness</strong>, and the y-axis is the <strong>level of fidelity</strong>. I find these two axes are enough to draw a broad outline.</p>
+<p><img src="images/df8dsa.png"></p>
+<p><strong>Liveness</strong> measures the level of real-time responsiveness of the preview. The left end of the axis is what I call a “compiler approach”: you do all your editing completely in the editor and only check the rendered Markdown once in a while. A canonical compiler-style workflow is Pandoc combined with a text editor. Since Markdown is already designed for readability, this isn’t too bad, but if we can pursue greater liveness, why not?</p>
+<p>On the other end, you have full WYSIWYG editors like Typora, which completely merge editing and previewing. The preview is fully dynamic and truly “live.” This is very convenient if you need to check your results constantly, but because WYSIWYG applications are very complex, it’s hard to build one, and the editing experience usually isn’t as good as that of a dedicated, focused editor.</p>
+<p>There is a spectrum of programs that sit between these two extremes. First, we have live reload, which means the preview picks up file changes without requiring a manual refresh. An example of this is <a href="https://github.com/yusukebe/gh-markdown-preview">yusukebe/gh-markdown-preview</a>. However, this class of previewer doesn’t track editor scrolling; you still have to manually align your place in the editor with the preview. <a href="https://github.com/iamcco/markdown-preview.nvim">iamcco/markdown-preview.nvim</a> goes a step further by tracking scroll position in real time. Even so, it is still very far away from Typora. Unlike Typora, because the cursor isn’t tracked, you cannot comfortably edit the Markdown file while looking directly at the preview.</p>
+<p>The <strong>fidelity axis</strong> measures how closely the preview resembles the final document you intend to present. Most browser-based and WYSIWYG tools share the same high level of fidelity because they render the full document in real time. Some Markdown previewers instead render Markdown directly inside the editor—a class of tools I call “simulated.” For example, <a href="https://github.com/MeanderingProgrammer/render-markdown.nvim">MeanderingProgrammer/render-markdown.nvim</a> uses Neovim’s conceal feature to simulate the final outcome. <code>render-markdown</code>’s simulated approach provides a lightweight, near-WYSIWYG experience while retaining the full power of your editor. However, if your Markdown documents rely heavily on images, complex links, or math equations, in-editor concealment simply isn’t enough.</p>
+<p>WYSIWYG editors like Typora are interesting because they achieve the highest levels of both liveness and fidelity, meaning you can edit content while looking at the rendered result simultaneously. The catch is that they force you out of your preferred editor. Text editors are deeply personal tools; once someone has invested heavily in mastering one, they want to edit everything inside it. Yet if we look for an editor-based solution, the highest level of liveness we currently find is <code>iamcco/markdown-preview.nvim</code>, which lacks cursor synchronization. This means you can’t edit while relying on the preview window because your eyes will lose track of your context.</p>
+<p>As a result, there is an awkward gap: people who want a near-WYSIWYG experience with high fidelity and cursor tracking cannot find a previewer that fits their workflow. In my opinion, the main feature missing from the ecosystem is a browser based previewer with <strong>bidirectional cursor synchronization</strong>. This is how does it look like in action:</p>
+<p><img src="images/udofvz.gif"></p>
+<h3 id="sync-the-cursor">Sync the Cursor</h3>
+<p>How do you achieve cursor synchronization? First let’s see how does <code>iamcco/markdown-preview.nvim</code> do it with scroll sync. It comes with a <code>nodejs</code> server that servesas a proxy between nvim and the browser. It serves the compiled html to the browser while taking input from nvim’s RPC with <a href="https://github.com/neoclide/vim-node-rpc">neoclide/vim-node-rpc</a>, a library that allows you to establish a 2 way communication channel with a node server. With websocket and <code>vim-node-rpc</code>, we can now create a bidrectional channel between nvim and the browser directly. To sync the scroll, we just need to track the current cursor line number on both side, when one side changes send it to another and make an update.</p>
+<p><img src="images/8dfg4z.png"></p>
+<p>But how do we synchronize the cursor position in real time? Scroll position is a single number that we can calculate from the cursor line number, but cursor position is more complicated. Nvim cursor has a integer based cursor position indicates the line number and the character, but the browser technically doesn’t have a cursor at all, everything is “drawn” freely on the “big canvas”. Not to mention that there are markdown characters that should be ignored in the browser when computing the position.</p>
+<!--
+    annotation
+    block based
+    quantized by character length
+    strip markdown decorations
+-->
+<h3 id="make-it-simpler">Make it Simpler</h3>
+<!--
+    don't need node in between
+    build http/ws directly in nvim lua.
+-->
+<h3 id="can-we-do-more">Can we do more?</h3>
+<!--
+    improve the interactivity.
+    select, copy paste, mode change
+-->
+</div>
+
+
+    <div style="clear: both"></div>
+
+    <div id="footer">
+        Site proudly generated by
+        <a href="http://jaspervdj.be/hakyll">Hakyll</a>.
+    </div>
+</div>
+
+
+
+
+        <!-- GUID -->
+        <div style="display: none">78a69351-8671-4ace-ab28-0635482d18ab</div>
+    </body>
+</html>
