@@ -8,5 +8,7 @@ hspkgs.shellFor {
     hspkgs.hlint
     hspkgs.cabal2nix
     pkgs.bashInteractive
+    pkgs.zlib.dev
+    pkgs.pkg-config
   ];
 }

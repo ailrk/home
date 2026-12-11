@@ -8,7 +8,7 @@ module Main where
 
 import Hakyll
 import System.FilePath (takeBaseName, (<.>), (</>))
-import Text.Pandoc (HTMLMathMethod (..), WriterOptions (..))
+import Text.Pandoc (MathMethod (..), WriterOptions (..))
 import Text.Regex.TDFA ((=~))
 
 --------------------------------------------------------------------------------
@@ -191,7 +191,7 @@ mathPandocCompiler :: Compiler (Item String)
 mathPandocCompiler =
     pandocCompilerWith
         defaultHakyllReaderOptions
-        (defaultHakyllWriterOptions{writerHTMLMathMethod = MathJax ""})
+        (defaultHakyllWriterOptions{writerMathMethod = MathJax ""})
 
 preloadField :: Item String -> Context a
 preloadField preloads = field "preloads" (\_ -> pure $ itemBody preloads)
