@@ -7,6 +7,7 @@
         <title>ailrk - A new Neovim live markdown previewer, but this time it's really live.</title>
         
           <link rel="preload" as="image" href="../../../images/df8dsa.png">
+<link rel="preload" as="image" href="../../../images/udofvz.gif">
 
         
 
@@ -67,25 +68,31 @@
         
         <i>November  5, 2026, <a title="All pages tagged 'nvim'." href="../../../code/en/tags/nvim.html" rel="tag">nvim</a></i>
     </div>
-    <p>When picking a markdown previewer, there are two things worth considering: the <strong>liveness</strong> and the <strong>fidelity</strong>. Liveness mesaures how responsive the preview is, while the fidelity measures how close the preview is to the rendered markdown. You can compile a markdown once in a while and check the result on a browser, that approch has a high fidelity but low liveness. Or you canuse a WYSIWYG editor like Typora, which gives you both high liveness and fidelty.</p>
-<p>I want to use a markdown previewer that has both high liveness and fidelity, at the same time, I want to use Neovim as my main editor. After a not so quick survey, I found the following options worth considering today:</p>
+    <p>When picking a markdown previewer, there are two things worth considering: the <strong>liveness</strong> and the <strong>fidelity</strong>. Liveness mesaures how responsive the preview is, while the fidelity measures how close the preview is to the rendered markdow. You can compile a markdown once in a while and check the result on a browser-an approch gives high fidelity but low liveness, or you can use markdown conceal which is literally part of the editor but it’s far from the rendered result. You can also use a WYSIWYG editor like Typora, which gives you high liveness and fidelty at the same time.</p>
+<p>I want Typora like experience but still using Neovim. After a not so quick survey I found that the live preview ecosystem can be largely represented by the following 3 projects:</p>
 <ul>
 <li><a href="https://github.com/iamcco/markdown-preview.nvim">iamcco/markdown-preview.nvim</a> The most popular markdown previewer. It renders directly to html and synchronize the scroll to the Neovim cursor position. High fidelity, high liveness. But I wish to see the cursor as well.</li>
 <li><a href="https://github.com/MeanderingProgrammer/render-markdown.nvim">MeanderingProgrammer/render-markdown.nvim</a> uses Neovim’s conceal feature to simulate the final result. This gives a lightweight, near-WYSIWYG experience while keeping the full power of your editor. Works well if you don’t have a lot of images or math equations. Personally I find coneal makes navigation in Nvim harder. Also sometimes you just want to look at the real thing.</li>
 <li><a href="https://github.com/yusukebe/gh-markdown-preview">yusukebe/gh-markdown-preview</a>: Represents a class of standalone previewers. It supports live preview in the sense that you don’t need to reload the browser manually. But it doesn’t reflect the editing state in nvim.</li>
 </ul>
-<p>There are a lot of live-previewers people use with Neovim, non of them have the level of synchronization I was looking for. If you plot some of these previewers on a coordinate with liveness and fidelity, you get something like the following:</p>
+<p>If you plot some of these previewers on a coordinate with liveness and fidelity, you get something like the following:</p>
 <p><img src="../../../images/df8dsa.png"></p>
-<p>Typora is the ideal, but it’s hard to find a similar experience with Neovim. Most preivewers have high fidelity, but the editing part and the previewing part always don’t feel live enough. Conceal based plugins are highly responsive, but they don’t render the final result. This leaves a gap in the ecosystem. Where is the plugin that renders to a browser while synchronize not only the scroll, but also the cursor position in realtime?</p>
-<p><a href="https://github.com/iamcco/markdown-preview.nvim">iamcco/markdown-preview.nvim</a> already has the setup for bidirectional connection between the browser and nvim, the design is as the following:</p>
+<p>Most preivewers have high fidelity, but the editing part and the previewing part always feel segregated. Conceal based plugins are highly responsive, but they don’t render the final result. This leaves a gap in the ecosystem. Is there a plugin that renders to a browser while synchronize not only the scroll, but also the cursor position in realtime?</p>
+<p>Yes there is! It’s <a href="https://ailrk.github.io/live-preview.nvim/">ailrk/live-preview.nvim</a>! A new markdown live preview plugin that supports <strong>bidirectional cursor synchronization</strong>. Besides filling a gap in the ecosystem, it also handles very large files smoothly.</p>
+<p><img src="../../../images/udofvz.gif"></p>
+<p>Enough sales pitch. I want to talk about how it works.</p>
+<h3 id="live-connection">Live connection</h3>
+<p><a href="https://github.com/iamcco/markdown-preview.nvim">iamcco/markdown-preview.nvim</a> already has the right setup for bidirectional connection between the browser and nvim. It uses a node server as a proxy, on one end it talks to nvim with a stdio based rpc, on the other it creates a bidirectional connection to the browser.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode mermaid"><code class="sourceCode mermaid"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">flowchart</span> <span class="cn">LR</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">vim</span> <span class="pp">&lt;--</span> <span class="st">&quot;stdio JSON&quot;</span> <span class="pp">--&gt;</span> <span class="dt">rpc</span>[<span class="st">&quot;node-rpc&quot;</span>]</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">rpc</span> <span class="pp">&lt;--</span> <span class="st">&quot;IPC msgpack&quot;</span> <span class="pp">--&gt;</span> <span class="dt">client</span></span></code></pre></div>
-<p>We can take a step further to synchronize the</p>
-<p>I tried to fill the gap by making a new one: <a href="https://ailrk.github.io/live-preview.nvim/">ailrk/live-preview.nvim</a>.</p>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">vim</span>[<span class="st">&quot;Vim / Neovim&quot;</span>] <span class="pp">&lt;--&gt;</span><span class="vs">|</span><span class="st">&quot;RPC (msgpack / JSON)&quot;</span><span class="vs">|</span> <span class="dt">node</span>[<span class="st">&quot;Node Server&quot;</span>]</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">node</span> <span class="pp">--&gt;</span><span class="vs">|</span><span class="st">&quot;WebSocket&quot;</span><span class="vs">|</span> <span class="dt">browser</span>[<span class="st">&quot;Browser&quot;</span>]</span></code></pre></div>
+<p>The problem is that it requires an extra nodejs dependency. <code>iamcco/markdown</code> was made built in the early days of Neovim, where libuv api was not exposed to nvim yet.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode mermaid"><code class="sourceCode mermaid"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">flowchart</span> <span class="cn">LR</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">Nvim</span> <span class="pp">&lt;--</span> <span class="st">&quot;nvim api&quot;</span> <span class="pp">--&gt;</span> <span class="dt">server</span>[<span class="st">&quot;livepreview.nvim&quot;</span>]</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">server</span> <span class="pp">&lt;--</span> <span class="st">&quot;websocket&quot;</span> <span class="pp">--&gt;</span> <span class="dt">browser</span></span></code></pre></div>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">server</span> <span class="pp">&lt;--</span> <span class="st">&quot;WebSocket&quot;</span> <span class="pp">--&gt;</span> <span class="dt">browser</span></span></code></pre></div>
+<h3 id="cursor-synchronization">Cursor Synchronization</h3>
+<h3 id="large-file-support">Large File Support</h3>
+<h3 id="following-the-buffer">Following the Buffer</h3>
 </div>
 
 
